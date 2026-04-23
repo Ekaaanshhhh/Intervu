@@ -4,6 +4,8 @@ import express from "express";
 import cors from "cors";
 import { ENV } from "./lib/env.js";
 import path from "path";
+import connectDB from "./lib/db.js";
+import { connect } from "http2";
 
 const app = express();
 const PORT = ENV.PORT;
@@ -24,16 +26,25 @@ if(ENV.NODE_ENV === "production"){
 
 
 // Test Route
-app.get("/", (req, res) => {
-  res.send("🚀Intervu Server is running on port " + PORT);
-});
+app.get("/",(req,res)=>{
+  res.send("Hello World");
+})
 
-// Health Check Route
-app.get("/health", (req, res) => {
-  res.json({ status: "OK", message: "Server is healthy" });
-});
 
-// Start Server
-app.listen(PORT, () => {
+
+
+const StartServer = async()=>{
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
   console.log(`✅ Server running on http://localhost:${PORT}`);
 });
+  } catch (error) {
+    console.log("Error starting the server",error);
+  }
+}
+
+// Start Server
+
+
+StartServer();
